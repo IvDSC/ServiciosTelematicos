@@ -6,7 +6,6 @@ from flaskext.mysql import MySQL
 import json
 import os
 import time
-from urllib.parse import urlparse
 
 
 mysql = MySQL()
@@ -16,13 +15,18 @@ app.config.from_object(__name__)
 app.config.from_pyfile('config/iroom.cfg', silent=True)
 app.config.from_envvar('IROOM_SETTINGS', silent=True)
 
-if os.environ.get('JAWSDB_URL'):
-        db_url = urlparse(os.environ['JAWSDB_URL'])
-        app.config.update(MYSQL_DATABASE_HOST=db_url.hostname,
-                          MYSQL_DATABASE_PORT=db_url.port or 3306,
-                          MYSQL_DATABASE_USER=db_url.username,
-                          MYSQL_DATABASE_PASSWORD=db_url.password,
-                          MYSQL_DATABASE_DB=db_url.path.lstrip('/'))
+url = os.environ.get('JAWSDB_URL')
+if url:
+        url = url.replace('mysql://', '')
+        usuario_clave, resto = url.split('@')
+        usuario, clave = usuario_clave.split(':')
+        servidor, base = resto.split('/')
+        host, puerto = servidor.split(':')
+        app.config['MYSQL_DATABASE_HOST'] = host
+        app.config['MYSQL_DATABASE_PORT'] = int(puerto)
+        app.config['MYSQL_DATABASE_USER'] = usuario
+        app.config['MYSQL_DATABASE_PASSWORD'] = clave
+        app.config['MYSQL_DATABASE_DB'] = base
 if os.environ.get('SECRET_KEY'):
         app.config['SECRET_KEY'] = os.environ['SECRET_KEY']
 mysql.init_app(app)

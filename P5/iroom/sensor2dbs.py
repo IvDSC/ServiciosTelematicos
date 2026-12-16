@@ -7,7 +7,16 @@ import json
 import urllib3
 import mysql.connector
 
-db = mysql.connector.connect(host = "127.0.0.1", user = "ivan", passwd = "ivan", db = "Base-de-datos")
+url = os.environ.get('JAWSDB_URL')
+if url:
+        url = url.replace('mysql://', '')
+        usuario_clave, resto = url.split('@')
+        usuario, clave = usuario_clave.split(':')
+        servidor, base = resto.split('/')
+        host, puerto = servidor.split(':')
+        db = mysql.connector.connect(host = host, port = int(puerto), user = usuario, passwd = clave, db = base)
+else:
+        db = mysql.connector.connect(host = "127.0.0.1", user = "ivan", passwd = "ivan", db = "Base-de-datos")
 
 type_sensor = ['temperature', 'humidity', 'light', 'sound', 'motion']
 last_value = [0,0,0,0,0,0,0,0]
