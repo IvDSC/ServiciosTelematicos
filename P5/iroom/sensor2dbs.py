@@ -7,7 +7,7 @@ import json
 import urllib3
 import mysql.connector
 
-db = mysql.connector.connect(host = "127.0.0.1", user = "paula", passwd = "PauladeOro", db = "Base-de-datos")
+db = mysql.connector.connect(host = "127.0.0.1", user = "ivan", passwd = "ivan", db = "Base-de-datos")
 
 type_sensor = ['temperature', 'humidity', 'light', 'sound', 'motion']
 last_value = [0,0,0,0,0,0,0,0]
